@@ -17,9 +17,7 @@ export function useHealthCheck() {
   const [loading, setLoading] = useState(true)
   const [lastChecked, setLastChecked] = useState<Date | null>(null)
 
-  const refresh = useCallback(async () => {
-    setLoading(true)
-
+  const loadHealth = useCallback(async () => {
     const [backendResult, aiEngineResult] = await Promise.allSettled([
       fetchBackendHealth(),
       fetchAiEngineHealth(),
@@ -39,9 +37,14 @@ export function useHealthCheck() {
     setLoading(false)
   }, [])
 
+  const refresh = useCallback(async () => {
+    setLoading(true)
+    await loadHealth()
+  }, [loadHealth])
+
   useEffect(() => {
-    void refresh()
-  }, [refresh])
+    void loadHealth()
+  }, [loadHealth])
 
   return { backend, aiEngine, loading, lastChecked, refresh }
 }
