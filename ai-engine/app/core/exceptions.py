@@ -22,6 +22,48 @@ class ExternalServiceError(DevPilotError):
     status_code = 502
 
 
+class InvalidRepositoryUrlError(DevPilotError):
+    """Raised when a repository URL is not a safe, well-formed GitHub URL."""
+
+    status_code = 400
+
+
+class InvalidBranchError(DevPilotError):
+    """Raised when a branch name is invalid or does not exist."""
+
+    status_code = 400
+
+
+class RepositoryLimitExceededError(DevPilotError):
+    """Raised when a repository exceeds configured ingestion limits."""
+
+    status_code = 413
+
+
+class RepositoryUnavailableError(DevPilotError):
+    """Raised when a repository cannot be fetched (missing, private, or down)."""
+
+    status_code = 422
+
+
+class IngestionNotFoundError(DevPilotError):
+    """Raised when no ingestion exists for a repository id."""
+
+    status_code = 404
+
+
+class IngestionConflictError(DevPilotError):
+    """Raised when an ingestion is already running for a repository id."""
+
+    status_code = 409
+
+
+class UnauthorizedError(DevPilotError):
+    """Raised when an internal API key is missing or invalid."""
+
+    status_code = 401
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     @app.exception_handler(DevPilotError)
     async def handle_devpilot_error(
