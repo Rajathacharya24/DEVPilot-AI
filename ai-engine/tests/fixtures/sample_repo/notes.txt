@@ -1,0 +1,1 @@
+Unsupported text file that should be skipped by file discovery.
