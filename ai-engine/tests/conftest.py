@@ -45,7 +45,9 @@ def populated_repo(tmp_path) -> Path:
             "class Excluded {}\n", encoding="utf-8"
         )
 
-    root.joinpath("node_modules", "package", "index.js").write_text(
+    package_dir = root / "node_modules" / "package"
+    package_dir.mkdir(parents=True, exist_ok=True)
+    (package_dir / "index.js").write_text(
         "export const excluded = true;\n", encoding="utf-8"
     )
     root.joinpath("src", "app.min.js").write_text(

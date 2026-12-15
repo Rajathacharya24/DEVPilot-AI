@@ -53,6 +53,33 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, "Resource not found", request);
     }
 
+    @ExceptionHandler(RepositoryAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleRepositoryAccessDenied(
+            RepositoryAccessDeniedException exception, HttpServletRequest request) {
+        return build(
+                HttpStatus.FORBIDDEN,
+                "ACCESS_DENIED",
+                exception.getMessage(),
+                request);
+    }
+
+    @ExceptionHandler(InvalidIngestionRequestException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidIngestionRequest(
+            InvalidIngestionRequestException exception, HttpServletRequest request) {
+        return build(
+                HttpStatus.BAD_REQUEST,
+                "INVALID_REQUEST",
+                exception.getMessage(),
+                request);
+    }
+
+    @ExceptionHandler(AiEngineException.class)
+    public ResponseEntity<ApiErrorResponse> handleAiEngineException(
+            AiEngineException exception, HttpServletRequest request) {
+        log.warn("AI engine request failed with {}: {}", exception.code(), exception.getMessage());
+        return build(exception.status(), exception.code(), exception.getMessage(), request);
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiErrorResponse> handleUnexpectedException(
             Exception exception, HttpServletRequest request) {
@@ -62,10 +89,15 @@ public class GlobalExceptionHandler {
 
     private ResponseEntity<ApiErrorResponse> build(
             HttpStatus status, String message, HttpServletRequest request) {
+        return build(status, status.getReasonPhrase(), message, request);
+    }
+
+    private ResponseEntity<ApiErrorResponse> build(
+            HttpStatus status, String error, String message, HttpServletRequest request) {
         ApiErrorResponse body = new ApiErrorResponse(
                 Instant.now(),
                 status.value(),
-                status.getReasonPhrase(),
+                error,
                 message,
                 request.getRequestURI());
         return ResponseEntity.status(status).body(body);

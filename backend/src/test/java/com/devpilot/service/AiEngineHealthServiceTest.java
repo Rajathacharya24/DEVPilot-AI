@@ -27,7 +27,8 @@ class AiEngineHealthServiceTest {
         RestClient.Builder builder = RestClient.builder().baseUrl("http://localhost:8000");
         server = MockRestServiceServer.bindTo(builder).build();
         AiEngineProperties properties = new AiEngineProperties(
-                "http://localhost:8000", Duration.ofSeconds(2), Duration.ofSeconds(5));
+                "http://localhost:8000", Duration.ofSeconds(2), Duration.ofSeconds(5),
+                "test-internal-key");
         service = new AiEngineHealthService(builder.build(), properties);
     }
 

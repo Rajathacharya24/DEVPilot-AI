@@ -23,7 +23,7 @@ def validate_github_repository_url(repository_url: str) -> str:
     if not isinstance(repository_url, str):
         raise InvalidRepositoryUrlError("repositoryUrl must be a string")
 
-    value = repository_url.strip()
+    value = repository_url
     if not value or any(character.isspace() for character in value):
         raise InvalidRepositoryUrlError("repositoryUrl must not contain whitespace")
 

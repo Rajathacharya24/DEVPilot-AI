@@ -17,7 +17,6 @@ from app.core.exceptions import (
     IngestionConflictError,
     IngestionNotFoundError,
     InvalidBranchError,
-    RepositoryLimitExceededError,
     RepositoryUnavailableError,
 )
 from app.schemas.repository import (
@@ -287,7 +286,7 @@ class IngestionService:
             daemon=True,
         )
         worker.start()
-        return state
+        return state.model_copy(deep=True)
 
     def get_status(self, repository_id: str) -> IngestionState:
         safe_repository_id = validate_repository_id(repository_id)
@@ -319,6 +318,7 @@ class IngestionService:
 
     def _run_ingestion(self, state: IngestionState) -> None:
         workspace: Path | None = None
+        succeeded = False
         try:
             state.status = "RUNNING"
             state.stage = "CLONING"
@@ -383,20 +383,12 @@ class IngestionService:
 
             self.store.save_files(state.repository_id, files)
             self.store.save_parsed_files(state.repository_id, parsed_files)
-
-            state.status = "COMPLETED"
-            state.stage = "COMPLETED"
-            state.progress_percent = 100
-            state.message = "Repository ingestion completed"
-            state.completed_at = _utc_now()
-            self._save_state(state)
+            succeeded = True
         except DevPilotError as exception:
             state.status = "FAILED"
             state.stage = "FAILED"
             state.message = "Repository ingestion failed"
             state.error = exception.message
-            state.completed_at = _utc_now()
-            self._save_state(state)
         except Exception as exception:  # noqa: BLE001 - background safety boundary
             logger.error(
                 "Unexpected ingestion failure for repository %s (%s)",
@@ -407,11 +399,19 @@ class IngestionService:
             state.stage = "FAILED"
             state.message = "Repository ingestion failed"
             state.error = "An unexpected error occurred during ingestion"
-            state.completed_at = _utc_now()
-            self._save_state(state)
         finally:
             if workspace is not None and not self.settings.keep_workspaces:
                 shutil.rmtree(workspace, ignore_errors=True)
+
+        # Persist the terminal state only after workspace cleanup so callers
+        # observing COMPLETED/FAILED can rely on temporary files being gone.
+        if succeeded:
+            state.status = "COMPLETED"
+            state.stage = "COMPLETED"
+            state.progress_percent = 100
+            state.message = "Repository ingestion completed"
+        state.completed_at = _utc_now()
+        self._save_state(state)
 
     def _parse_discovered_file(
         self, workspace: Path, discovered: DiscoveredFile

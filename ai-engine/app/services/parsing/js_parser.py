@@ -8,7 +8,6 @@ from app.schemas.repository import SymbolInfo
 from app.services.parsing.common import (
     extract_modifiers,
     extract_parameter_container,
-    extract_parameters,
     find_child,
     line_range,
     node_text,

@@ -6,10 +6,13 @@ DevPilot AI helps developers understand GitHub repositories, investigate bugs,
 identify root causes with code evidence, propose fixes, generate unit tests,
 and execute those tests in isolated environments.
 
-This repository currently contains **Phase 1: Development Environment &
-Initial Project Setup**. The three services are wired together and expose
-health checks. AI, RAG, agents, authentication, persistence, and business logic
-are intentionally out of scope for this phase.
+The repository contains the Phase 1 service wiring and health checks plus
+**Phase 3 (Part 1): Repository Ingestion, File Discovery & Code Parsing**.
+Part 1 ingests public GitHub repositories securely into isolated temporary
+workspaces, discovers supported source files, and produces structured
+tree-sitter parsing metadata for Java, Python, JavaScript, and TypeScript.
+Chunking, embeddings, pgvector, RAG, agents, and full authentication are not
+part of Part 1.
 
 ## Architecture
 
@@ -182,6 +185,23 @@ The AI engine check never fails the backend request: when the engine is down,
 the endpoint returns HTTP 200 with `status: "DOWN"` and a meaningful `error`
 message. Outbound calls use configurable connect and read timeouts.
 
+## Repository ingestion endpoints
+
+Frontend-facing routes are exposed by Spring Boot (ownership validated) and
+mirror the internal FastAPI routes, which require `X-Internal-Api-Key`:
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `POST` | `/api/v1/repositories/{repositoryId}/ingest` | Start background ingestion (202) |
+| `GET` | `/api/v1/repositories/{repositoryId}/ingestion-status` | Ingestion status/progress |
+| `GET` | `/api/v1/repositories/{repositoryId}/files` | Discovered files |
+| `GET` | `/api/v1/repositories/{repositoryId}/parsed-files` | Structured parsing results |
+
+See:
+- [Repository Ingestion](docs/REPOSITORY_INGESTION.md)
+- [File Discovery](docs/FILE_DISCOVERY.md)
+- [Code Parsing](docs/CODE_PARSING.md)
+
 ## Environment variables
 
 Each service ships a committed `.env.example`; real `.env` files are ignored by
@@ -201,7 +221,8 @@ Git.
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173` | Allowed browser origins |
 | `AI_ENGINE_BASE_URL` | `http://localhost:8000` | AI engine base URL |
 | `AI_ENGINE_CONNECT_TIMEOUT` | `2s` | Connect timeout |
-| `AI_ENGINE_READ_TIMEOUT` | `5s` | Read timeout |
+| `AI_ENGINE_READ_TIMEOUT` | `15s` | Read timeout |
+| `AI_ENGINE_INTERNAL_API_KEY` | `change-me-in-development` | Shared key sent to the AI engine |
 | `DB_URL` | `jdbc:postgresql://localhost:5432/devpilot` | PostgreSQL JDBC URL |
 | `DB_USERNAME` | `devpilot` | Database user |
 | `DB_PASSWORD` | `devpilot` | Database password (override locally) |
@@ -217,6 +238,14 @@ Git.
 | `PORT` | `8000` | HTTP port |
 | `CORS_ORIGINS` | `http://localhost:5173,http://localhost:8080` | Allowed origins |
 | `HTTP_TIMEOUT_SECONDS` | `10` | Outbound HTTP timeout |
+| `INTERNAL_API_KEY` | `change-me-in-development` | Protects internal repository APIs |
+| `DATA_DIR` | `./data` | Persisted ingestion metadata root |
+| `WORKSPACE_DIR` | system temp | Isolated clone workspace root |
+| `MAX_REPOSITORY_SIZE_BYTES` | `104857600` | Repository size limit |
+| `MAX_FILES` | `5000` | Maximum non-excluded file candidates |
+| `MAX_FILE_SIZE_BYTES` | `1048576` | Per-file size limit |
+| `CLONE_TIMEOUT_SECONDS` | `120` | Git clone timeout |
+| `GITHUB_TOKEN` | unset | Optional token for future private repository support (never logged) |
 
 ## Testing and verification
 
@@ -242,6 +271,21 @@ cd ai-engine && source .venv/bin/activate && pytest
   agent code is included yet.
 - Never commit real `.env` files, API keys, or credentials.
 
+## Notes for Phase 3 Part 1
+
+- Repository ingestion runs in a background thread; no HTTP connection is held
+  open for the full clone/parse operation.
+- Git is invoked with argument lists (no shell), with protocol/redirect/prompt
+  hardening, shallow single-branch clone, timeout, and workspace cleanup.
+- Repository ownership validation fails closed; the future authentication
+  filter must provide the user identity (`devpilot.userId` request attribute or
+  a `Principal`) and populate the ownership registry.
+- Chunking, embeddings, pgvector, RAG, and AI agents are intentionally not
+  implemented in Part 1.
+
 ## Documentation
 
 - [Software Requirements Specification](docs/SRS.md)
+- [Repository Ingestion](docs/REPOSITORY_INGESTION.md)
+- [File Discovery](docs/FILE_DISCOVERY.md)
+- [Code Parsing](docs/CODE_PARSING.md)
