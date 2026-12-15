@@ -28,6 +28,12 @@ class InvalidRepositoryUrlError(DevPilotError):
     status_code = 400
 
 
+class InvalidRepositoryIdError(DevPilotError):
+    """Raised when a repository identifier is not safe to use as a storage key."""
+
+    status_code = 400
+
+
 class InvalidBranchError(DevPilotError):
     """Raised when a branch name is invalid or does not exist."""
 
