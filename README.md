@@ -283,9 +283,4 @@ cd ai-engine && source .venv/bin/activate && pytest
 - Chunking, embeddings, pgvector, RAG, and AI agents are intentionally not
   implemented in Part 1.
 
-## Documentation
-
-- [Software Requirements Specification](docs/SRS.md)
-- [Repository Ingestion](docs/REPOSITORY_INGESTION.md)
-- [File Discovery](docs/FILE_DISCOVERY.md)
-- [Code Parsing](docs/CODE_PARSING.md)
+## 
