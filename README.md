@@ -185,6 +185,11 @@ The AI engine check never fails the backend request: when the engine is down,
 the endpoint returns HTTP 200 with `status: "DOWN"` and a meaningful `error`
 message. Outbound calls use configurable connect and read timeouts.
 
+## Documentation
+
+- [System Requirements Specification](docs/SRS.md)
+- [System Architecture](docs/ARCHITECTURE.md)
+
 ## Repository ingestion endpoints
 
 Frontend-facing routes are exposed by Spring Boot (ownership validated) and
