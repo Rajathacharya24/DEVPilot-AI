@@ -1060,4 +1060,6 @@ Included capabilities:
 
 - **Activity 1 status:** COMPLETE (draft v0.1) — awaiting review.
 - **Blocked on:** confirmation of AD-01…AD-20 (especially AD-01, AD-03, AD-05, AD-06, AD-09, AD-11, AD-12).
-- **Next activity (not started):** Activity 2 — System Architecture (`docs/ARCHITECTURE.md`).
+- **Activity 2 status:** IN PROGRESS — `docs/ARCHITECTURE.md` draft v0.1 created;
+  companion design documents (`DATABASE_DESIGN.md`, `API_CONTRACTS.md`,
+  `AI_ENGINEERING_DESIGN.md`, `SECURITY_DESIGN.md`) not yet started.
